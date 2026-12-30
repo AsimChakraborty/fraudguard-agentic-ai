@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import base64
+import logging
 import re
 import time
 from urllib.parse import quote, urlparse
@@ -13,6 +14,8 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from app.core.config import Settings, get_settings
 from app.messaging.queues import QueueTopology, dlq, retry_queue, work_queue
+
+logger = logging.getLogger(__name__)
 
 # --- HTTP API ---------------------------------------------------------------
 HTTP_REQUESTS_TOTAL = Counter(
@@ -215,7 +218,8 @@ def refresh_queue_depth_gauge(
                     QUEUE_DEPTH.labels(queue=name).set(float(depth or 0))
                 else:
                     ok = False
-    except Exception:
+    except Exception as exc:
+        logger.debug("RabbitMQ queue depth refresh failed: %s", type(exc).__name__)
         ok = False
     return ok
 

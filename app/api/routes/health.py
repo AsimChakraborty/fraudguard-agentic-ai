@@ -6,9 +6,11 @@ from fastapi import APIRouter, status
 from fastapi.responses import JSONResponse, Response
 from prometheus_client import CONTENT_TYPE_LATEST
 
+from app.core.logging import get_logger
 from app.core.metrics import generate_latest, refresh_queue_depth_gauge
 from app.services import readiness
 
+logger = get_logger(__name__)
 router = APIRouter(tags=["health"])
 
 
@@ -30,7 +32,11 @@ def ready() -> JSONResponse:
         try:
             probe()
             checks[name] = "ok"
-        except Exception:
+        except Exception as exc:
+            logger.warning(
+                "readiness check failed",
+                extra={"dependency": name, "error": type(exc).__name__},
+            )
             checks[name] = "unavailable"
 
     is_ready = all(value == "ok" for value in checks.values())

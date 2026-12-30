@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+import logging
 from typing import Any
 
 from agents.tools.policies import PolicyPassage
 from rag.embeddings import Embedder, SentenceTransformerEmbedder
+
+logger = logging.getLogger(__name__)
 
 
 class QdrantPolicyRetriever:
@@ -50,7 +53,12 @@ class QdrantPolicyRetriever:
         """True only when the Qdrant collection is reachable and present."""
         try:
             return bool(self._client.collection_exists(self._collection_name))
-        except Exception:
+        except Exception as exc:
+            logger.debug(
+                "Qdrant collection check failed for %s: %s",
+                self._collection_name,
+                type(exc).__name__,
+            )
             return False
 
     def search(self, query: str, *, top_k: int) -> list[PolicyPassage]:

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import logging
 import uuid
 import warnings
 from dataclasses import dataclass
@@ -28,6 +29,7 @@ from rag.chunking import (
 from rag.embeddings import Embedder
 
 POINT_NAMESPACE = uuid.UUID("6f1c2b0e-4f8e-4f4e-9a4e-6c1a2f0d7b11")
+logger = logging.getLogger(__name__)
 EMBED_BATCH_SIZE = 64
 UPSERT_BATCH_SIZE = 64
 
@@ -81,9 +83,13 @@ def _ensure_document_index(client: Any, collection_name: str) -> None:
                 field_name="document_id",
                 field_schema="keyword",
             )
-    except Exception:
+    except Exception as exc:
         # Payload indexes are an optimization; local/test clients may not support them.
-        pass
+        logger.debug(
+            "skipping payload index creation for %s: %s",
+            collection_name,
+            type(exc).__name__,
+        )
 
 
 def _delete_document_points(client: Any, collection_name: str, document_id: str) -> None:
