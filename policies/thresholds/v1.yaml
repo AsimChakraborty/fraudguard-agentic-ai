@@ -1,0 +1,8 @@
+version: v1
+status: placeholder_unvalidated
+description: >-
+  Illustrative placeholder routing thresholds from spec FR-03. Not validated
+  against real fraud costs, recall requirements, or review capacity; select
+  final thresholds on validation data before relying on them.
+low_max: 0.30
+investigation_min: 0.70

@@ -1,0 +1,21 @@
+{
+  "name": "FraudGuard Casework",
+  "short_name": "FraudGuard",
+  "description": "Fraud transaction scoring, investigation reports, and human review console.",
+  "id": "/ui/",
+  "start_url": "/ui/",
+  "scope": "/ui/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f3ead8",
+  "theme_color": "#1d1b18",
+  "categories": ["business", "finance", "productivity"],
+  "icons": [
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

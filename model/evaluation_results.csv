@@ -1,0 +1,2 @@
+model,precision,recall,f1,pr_auc,roc_auc,true_negatives,false_positives,false_negatives,true_positives,fp_per_1000_alerts,recall_at_capacity,precision_at_capacity,review_capacity,mean_latency_ms,median_latency_ms,p95_latency_ms,latency_per_transaction_us,training_time_seconds,best_iteration
+LightGBM,0.028893587033121917,0.8367346938775511,0.055858310626702996,0.06622475542796942,0.8824144862643989,54108,2756,16,82,971.106412966878,0.7959183673469388,0.078,1000,1.3047520666077617,1.265791001060279,1.5651115485525222,0.6523760333038808,1.1007226260007883,3

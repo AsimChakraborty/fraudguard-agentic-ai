@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#1d1b18" />
+    <meta
+      name="description"
+      content="FraudGuard casework console: score transactions, inspect investigation dossiers, and record human review decisions."
+    />
+    <title>FraudGuard Casework</title>
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./icons/icon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500;600&family=Public+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to main content</a>
+
+    <section id="authGate" class="auth-gate" aria-labelledby="authTitle">
+      <div class="auth-brand">
+        <div class="brand-mark brand-mark--large" aria-hidden="true">FG</div>
+        <p class="eyebrow">FraudGuard / Casework</p>
+        <h1 id="authTitle">Evidence first.<br />Verdicts second.</h1>
+        <p class="auth-lead">
+          A working console for scoring card transactions, reading agent-built
+          investigation dossiers, and recording an investigator's final call.
+        </p>
+        <dl class="auth-facts">
+          <div>
+            <dt>01</dt>
+            <dd>Submit a transaction with an <code>api_client</code> token.</dd>
+          </div>
+          <div>
+            <dt>02</dt>
+            <dd>Follow it from score to queued investigation to report.</dd>
+          </div>
+          <div>
+            <dt>03</dt>
+            <dd>Review with an <code>investigator</code> token. Every step is audited.</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="auth-panel">
+        <div class="auth-panel-inner">
+          <p class="eyebrow">Access</p>
+          <h2>Open the casework</h2>
+          <p class="muted">
+            Paste a signed JWT minted locally. The token stays in this browser's
+            local storage and is sent only to this FraudGuard API.
+          </p>
+          <form id="authForm" novalidate>
+            <label for="tokenInput">Bearer token</label>
+            <textarea
+              id="tokenInput"
+              name="token"
+              rows="5"
+              spellcheck="false"
+              autocomplete="off"
+              placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+              required
+            ></textarea>
+            <p class="field-error" id="authError" role="alert" hidden></p>
+            <button class="btn btn--primary btn--wide" type="submit">Enter console</button>
+          </form>
+          <div class="auth-hint">
+            <p class="eyebrow" style="margin-bottom:0.15rem;">Local development tokens</p>
+            <p class="muted small">Mint a role-scoped JWT from the project terminal:</p>
+            <code>uv run python scripts/issue_token.py --subject demo_client --role api_client</code>
+            <code>uv run python scripts/issue_token.py --subject investigator_jane --role investigator</code>
+            <p class="muted small">
+              Roles: <code>api_client</code>, <code>investigator</code>,
+              <code>auditor</code>, <code>admin</code> ·
+              <a href="/docs" target="_blank" rel="noreferrer">OpenAPI docs</a>
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div id="appShell" class="app-shell" hidden>
+      <aside class="rail" aria-label="Console navigation">
+        <div class="rail-top">
+          <a class="brand" href="#cases" aria-label="FraudGuard home">
+            <span class="brand-mark" aria-hidden="true">FG</span>
+            <span class="brand-text">
+              <strong>FraudGuard</strong>
+              <small>Casework console</small>
+            </span>
+          </a>
+
+          <nav class="nav" aria-label="Primary">
+            <button class="nav-item" type="button" data-view="submit" data-roles="api_client,admin">
+              <span class="nav-index">01</span>
+              <span>
+                <strong>New transaction</strong>
+                <small>Submit for scoring</small>
+              </span>
+            </button>
+            <button class="nav-item" type="button" data-view="cases" data-roles="investigator,auditor,admin">
+              <span class="nav-index">02</span>
+              <span>
+                <strong>Case ledger</strong>
+                <small>Queue and review</small>
+              </span>
+            </button>
+            <button class="nav-item" type="button" data-view="lookup" data-roles="api_client,investigator,auditor,admin">
+              <span class="nav-index">03</span>
+              <span>
+                <strong>Transaction lookup</strong>
+                <small>Score and details</small>
+              </span>
+            </button>
+          </nav>
+        </div>
+
+        <div class="rail-bottom">
+          <div class="stack-status" id="stackStatus">
+            <span class="status-dot" id="stackDot" aria-hidden="true"></span>
+            <span id="stackLabel">Checking stack...</span>
+          </div>
+          <button class="btn btn--quiet btn--small" id="installBtn" type="button" hidden>
+            Install app
+          </button>
+          <div class="user-chip">
+            <span class="user-avatar" id="userAvatar" aria-hidden="true">?</span>
+            <span class="user-meta">
+              <strong id="userSubject">-</strong>
+              <small id="userRole">-</small>
+            </span>
+            <button class="btn btn--ghost btn--small" id="signOutBtn" type="button">Sign out</button>
+          </div>
+        </div>
+      </aside>
+
+      <div class="workspace">
+        <header class="topbar">
+          <div>
+            <div class="topbar-meta">
+              <p class="eyebrow" id="viewEyebrow">Casework</p>
+              <span class="stamp stamp--muted">Audit trail active</span>
+            </div>
+            <h1 id="viewTitle">Case ledger</h1>
+          </div>
+          <div class="topbar-actions">
+            <span class="offline-banner" id="offlineBanner" hidden>Offline — live API calls are paused</span>
+            <span class="connection-pill" id="connectionPill">API online</span>
+          </div>
+        </header>
+
+        <main id="main" tabindex="-1">
+          <section class="view" id="view-submit" aria-labelledby="viewTitle" hidden>
+            <div class="split-layout">
+              <form class="form-card" id="transactionForm" novalidate>
+                <div class="section-heading">
+                  <div>
+                    <p class="eyebrow">Intake</p>
+                    <h2>Transaction details</h2>
+                  </div>
+                  <button class="btn btn--ghost btn--small" id="fillSampleBtn" type="button">
+                    Fill demo sample
+                  </button>
+                </div>
+                <p class="muted small form-note">
+                  All fields are synthetic. Submitting stores the record and queues
+                  it for the scoring worker.
+                </p>
+
+                <div class="form-grid">
+                  <label class="field field--wide">
+                    <span>Transaction ID</span>
+                    <input id="txnId" name="transaction_id" required maxlength="64" pattern="[A-Za-z0-9][A-Za-z0-9_.:-]*" autocomplete="off" />
+                  </label>
+                  <label class="field">
+                    <span>Customer ID</span>
+                    <input id="customerId" name="customer_id" required maxlength="64" autocomplete="off" />
+                  </label>
+                  <label class="field">
+                    <span>Amount</span>
+                    <input id="amount" name="amount" required type="number" min="0.01" step="0.01" inputmode="decimal" />
+                  </label>
+                  <label class="field">
+                    <span>Currency</span>
+                    <input id="currency" name="currency" required maxlength="3" value="USD" autocomplete="off" />
+                  </label>
+                  <label class="field">
+                    <span>Timestamp (local)</span>
+                    <input id="txnTimestamp" name="transaction_timestamp" required type="datetime-local" />
+                  </label>
+                  <label class="field">
+                    <span>Merchant ID</span>
+                    <input id="merchantId" name="merchant_id" required maxlength="64" autocomplete="off" />
+                  </label>
+                  <label class="field">
+                    <span>Merchant category</span>
+                    <input id="merchantCategory" name="merchant_category" required list="categoryList" maxlength="64" />
+                    <datalist id="categoryList">
+                      <option value="electronics"></option>
+                      <option value="grocery"></option>
+                      <option value="travel"></option>
+                      <option value="digital_goods"></option>
+                      <option value="fuel"></option>
+                      <option value="restaurant"></option>
+                    </datalist>
+                  </label>
+                  <label class="field">
+                    <span>Payment channel</span>
+                    <select id="paymentChannel" name="payment_channel" required>
+                      <option value="online">online</option>
+                      <option value="pos">pos</option>
+                      <option value="atm">atm</option>
+                      <option value="wallet">wallet</option>
+                    </select>
+                  </label>
+                  <label class="field">
+                    <span>Country (ISO-2)</span>
+                    <input id="country" name="country" required maxlength="2" value="US" autocomplete="off" />
+                  </label>
+                  <label class="field field--wide">
+                    <span>Device ID</span>
+                    <input id="deviceId" name="device_id" required maxlength="64" autocomplete="off" />
+                  </label>
+                </div>
+
+                <p class="field-error" id="submitError" role="alert" hidden></p>
+                <div class="form-actions">
+                  <button class="btn btn--primary" type="submit" id="submitTxnBtn">Submit for scoring</button>
+                  <button class="btn btn--ghost" type="reset">Clear</button>
+                </div>
+              </form>
+
+              <aside class="intake-side">
+                <div class="side-card">
+                  <p class="eyebrow">Result</p>
+                  <div id="submitResult" class="result-panel" aria-live="polite">
+                    <p class="muted">No transaction submitted in this session yet.</p>
+                    <p class="small muted">
+                      After acceptance the console polls for the worker's stored
+                      prediction and, if permitted, finds the matching case.
+                    </p>
+                  </div>
+                </div>
+                <div class="side-card side-card--rules">
+                  <p class="eyebrow">Pipeline lifecycle</p>
+                  <ol class="steps">
+                    <li>API validates and stores the transaction.</li>
+                    <li>RabbitMQ scoring job is queued.</li>
+                    <li>Scoring worker stores model score and risk band.</li>
+                    <li>Investigation band creates a case for the agent.</li>
+                  </ol>
+                </div>
+              </aside>
+            </div>
+          </section>
+
+          <section class="view" id="view-cases" aria-labelledby="viewTitle" hidden>
+            <div id="caseStats" class="stat-strip" aria-label="Case counts"></div>
+            <div class="ledger-toolbar">
+              <div class="filter-row" id="caseFilters" role="group" aria-label="Filter cases by status"></div>
+              <button class="btn btn--ghost btn--small" id="refreshCasesBtn" type="button">Refresh ledger</button>
+            </div>
+            <div id="caseLedger" class="case-ledger" aria-live="polite"></div>
+          </section>
+
+          <section class="view" id="view-case" aria-labelledby="viewTitle" hidden>
+            <button class="back-link" id="backToCasesBtn" type="button">
+              <span aria-hidden="true">←</span> Back to case ledger
+            </button>
+            <div id="caseDetail" aria-live="polite"></div>
+          </section>
+
+          <section class="view" id="view-lookup" aria-labelledby="viewTitle" hidden>
+            <form class="lookup-form" id="lookupForm" novalidate>
+              <label class="field">
+                <span>Transaction ID</span>
+                <input id="lookupId" placeholder="txn_demo_1001" required autocomplete="off" />
+              </label>
+              <button class="btn btn--primary" type="submit">Look up</button>
+            </form>
+            <div id="lookupResult" class="lookup-result" aria-live="polite">
+              <div class="empty-state">
+                <p class="eyebrow">Lookup</p>
+                <h2>Inspect any transaction</h2>
+                <p class="muted">
+                  Enter an ID to see the stored transaction, the latest scoring
+                  result, and the linked case when your role can read cases.
+                </p>
+              </div>
+            </div>
+          </section>
+        </main>
+
+        <footer class="workspace-footer">
+          <span>FraudGuard · synthetic data only</span>
+          <span>Scores route through versioned thresholds · every action audited</span>
+        </footer>
+      </div>
+    </div>
+
+    <div class="toast-stack" id="toastStack" aria-live="polite" aria-atomic="false"></div>
+    <script src="./app.js" defer></script>
+  </body>
+</html>

@@ -1,0 +1,22 @@
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.env
+data/synthetic/
+models/
+kaggle/
+# Unused / scratch folders
+uncused/
+unused/
+# Runtime logs (keep directory placeholder, ignore generated log files)
+logs/*
+!logs/.gitkeep
+*.log
+.DS_Store
+Thumbs.db
+doc/*

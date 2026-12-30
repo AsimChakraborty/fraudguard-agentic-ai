@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="FraudGuard">
+  <rect width="512" height="512" rx="96" fill="#1d1b18"/>
+  <rect x="96" y="96" width="320" height="320" rx="18" fill="#f3ead8"/>
+  <path d="M148 148h216v42H194v70h132v42H194v104h-46z" fill="#9b2c2c"/>
+  <path d="M286 238h78v34h-78zM286 308h78v34h-78z" fill="#1d1b18"/>
+  <circle cx="356" cy="356" r="46" fill="#9b2c2c"/>
+  <path d="M334 356l16 16 30-34" fill="none" stroke="#f3ead8" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
